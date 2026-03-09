@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DocuExtract – PDF Text Extractor</title>
+  <meta name="description" content="Upload PDF files and extract clean text instantly. Secure cloud storage powered by Neon Database." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════════
+       AUTH PAGE
+  ══════════════════════════════════════════ -->
+  <div id="auth-page" class="page active">
+
+    <!-- Left decorative panel -->
+    <div class="auth-bg">
+      <div class="left-top">
+        <div class="left-brand">
+          <div class="left-logo">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          </div>
+          DocuExtract
+        </div>
+        <div class="auth-hero-text">
+          Extract text.<br/>
+          <em>Instantly.</em>
+        </div>
+        <p class="auth-hero-sub">
+          Upload any PDF and get clean, readable text in seconds. Powered by Neon Postgres — your data stays yours.
+        </p>
+      </div>
+      <div class="left-bottom">
+        <ul class="auth-feature-list">
+          <li><span class="feat-dot"></span>Drag &amp; drop PDF upload</li>
+          <li><span class="feat-dot"></span>Full text extraction with word &amp; page counts</li>
+          <li><span class="feat-dot"></span>Secure storage in Neon PostgreSQL</li>
+          <li><span class="feat-dot"></span>Complete user activity audit log</li>
+          <li><span class="feat-dot"></span>Download or copy extracted text</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Right form panel -->
+    <div class="auth-container">
+      <!-- Brand shown only on mobile -->
+      <div class="auth-brand">
+        <div class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/></svg>
+        </div>
+        <span class="brand-name">DocuExtract</span>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <div id="login-form" class="auth-card">
+        <div>
+          <h1 class="auth-title">Welcome back</h1>
+          <p class="auth-subtitle">Sign in to your account to continue</p>
+        </div>
+        <div id="login-error" class="alert alert-error hidden"></div>
+        <div class="form-group">
+          <label class="form-label" for="login-email">Email address</label>
+          <input id="login-email" class="form-input" type="email" placeholder="you@example.com" autocomplete="email" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="login-password">Password</label>
+          <div class="input-wrapper">
+            <input id="login-password" class="form-input" type="password" placeholder="••••••••" autocomplete="current-password" />
+            <button class="eye-btn" onclick="togglePass('login-password', this)" type="button">👁</button>
+          </div>
+        </div>
+        <button id="login-btn" class="btn btn-primary btn-full" onclick="handleLogin()">
+          <span class="btn-text">Sign In</span>
+          <span class="btn-spinner hidden"></span>
+        </button>
+        <p class="auth-switch">Don't have an account? <a href="#" onclick="showRegister()">Create one free</a></p>
+      </div>
+
+      <!-- REGISTER FORM -->
+      <div id="register-form" class="auth-card hidden">
+        <div>
+          <h1 class="auth-title">Create account</h1>
+          <p class="auth-subtitle">Start extracting text from your PDFs for free</p>
+        </div>
+        <div id="register-error" class="alert alert-error hidden"></div>
+        <div class="form-group">
+          <label class="form-label" for="reg-name">Full Name</label>
+          <input id="reg-name" class="form-input" type="text" placeholder="Jane Smith" autocomplete="name" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reg-email">Email address</label>
+          <input id="reg-email" class="form-input" type="email" placeholder="you@example.com" autocomplete="email" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reg-password">Password <span class="hint">(min 8 characters)</span></label>
+          <div class="input-wrapper">
+            <input id="reg-password" class="form-input" type="password" placeholder="••••••••" autocomplete="new-password" />
+            <button class="eye-btn" onclick="togglePass('reg-password', this)" type="button">👁</button>
+          </div>
+        </div>
+        <button id="register-btn" class="btn btn-primary btn-full" onclick="handleRegister()">
+          <span class="btn-text">Create Account</span>
+          <span class="btn-spinner hidden"></span>
+        </button>
+        <p class="auth-switch">Already have an account? <a href="#" onclick="showLogin()">Sign in</a></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       DASHBOARD
+  ══════════════════════════════════════════ -->
+  <div id="dashboard-page" class="page hidden">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon small">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/></svg>
+        </div>
+        DocuExtract
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-item active" id="nav-upload" onclick="showTab('upload')">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
+          Upload PDF
+        </a>
+        <a href="#" class="nav-item" id="nav-history" onclick="showTab('history')">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="0"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+          My Documents
+        </a>
+        <a href="#" class="nav-item" id="nav-activity" onclick="showTab('activity')">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          Activity Log
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-avatar" id="user-avatar-text">J</div>
+        <div class="user-info">
+          <div class="user-name" id="sidebar-user-name">Loading...</div>
+          <div class="user-email" id="sidebar-user-email"></div>
+        </div>
+        <button class="logout-btn" onclick="handleLogout()" title="Logout">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+      <!-- ── UPLOAD TAB ── -->
+      <div id="tab-upload" class="tab-content active">
+        <div class="page-header">
+          <h2 class="page-title">Upload PDF</h2>
+          <p class="page-sub">Extract clean text from any PDF file in seconds</p>
+        </div>
+
+        <div class="stats-row" id="stats-row">
+          <div class="stat-card">
+            <div class="stat-icon blue">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            </div>
+            <div>
+              <div class="stat-value" id="stat-total">0</div>
+              <div class="stat-label">Total PDFs</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon green">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <div>
+              <div class="stat-value" id="stat-done">0</div>
+              <div class="stat-label">Extracted</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon purple">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            </div>
+            <div>
+              <div class="stat-value" id="stat-words">0</div>
+              <div class="stat-label">Words Extracted</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="upload-card">
+          <div class="drop-zone" id="drop-zone"
+               ondragover="event.preventDefault(); this.classList.add('drag-over')"
+               ondragleave="this.classList.remove('drag-over')"
+               ondrop="handleDrop(event)">
+            <div class="drop-icon">
+              <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
+            </div>
+            <p class="drop-title">Drop your PDF here</p>
+            <p class="drop-sub">or click the button below to browse</p>
+            <input type="file" id="pdf-file-input" accept=".pdf" style="display:none" onchange="handleFileSelect(event)" />
+            <button class="btn btn-outline" onclick="document.getElementById('pdf-file-input').click()">Browse File</button>
+            <p class="drop-hint">PDF files only · Max 10 MB</p>
+          </div>
+
+          <div id="file-preview" class="file-preview hidden">
+            <div class="file-info">
+              <div class="file-icon">📄</div>
+              <div>
+                <div class="file-name" id="preview-name"></div>
+                <div class="file-size" id="preview-size"></div>
+              </div>
+              <button class="btn-icon remove-btn" onclick="clearFile()">✕</button>
+            </div>
+            <button id="extract-btn" class="btn btn-primary btn-full" onclick="extractPDF()">
+              <span class="btn-text">⚡ Extract Text Now</span>
+              <span class="btn-spinner hidden"></span>
+            </button>
+          </div>
+        </div>
+
+        <div id="result-card" class="result-card hidden">
+          <div class="result-header">
+            <div>
+              <h3 class="result-title">Extracted Text</h3>
+              <div class="result-meta" id="result-meta"></div>
+            </div>
+            <div class="result-actions">
+              <button class="btn btn-sm btn-outline" onclick="copyText()">📋 Copy</button>
+              <button class="btn btn-sm btn-outline" onclick="downloadText()">⬇ Download .txt</button>
+            </div>
+          </div>
+          <div class="result-stats" id="result-stats"></div>
+          <div class="result-text-wrap">
+            <pre class="result-text" id="result-text"></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── HISTORY TAB ── -->
+      <div id="tab-history" class="tab-content hidden">
+        <div class="page-header">
+          <h2 class="page-title">My Documents</h2>
+          <p class="page-sub">All PDFs you've processed, stored securely</p>
+        </div>
+        <div id="history-loading" class="loading-state">
+          <div class="spinner"></div><p>Loading documents...</p>
+        </div>
+        <div id="history-empty" class="empty-state hidden">
+          <div class="empty-icon">📂</div>
+          <p class="empty-title">No documents yet</p>
+          <p class="empty-sub">Upload your first PDF to get started</p>
+          <button class="btn btn-primary" onclick="showTab('upload')" style="margin-top:8px">Upload a PDF</button>
+        </div>
+        <div id="history-grid" class="doc-grid hidden"></div>
+
+        <!-- Document Viewer Modal -->
+        <div id="doc-modal" class="modal hidden">
+          <div class="modal-backdrop" onclick="closeModal()"></div>
+          <div class="modal-box">
+            <div class="modal-header">
+              <h3 id="modal-title">Document</h3>
+              <button class="btn-icon" onclick="closeModal()">✕</button>
+            </div>
+            <div class="modal-meta" id="modal-meta"></div>
+            <div class="modal-actions">
+              <button class="btn btn-sm btn-outline" onclick="copyModalText()">📋 Copy</button>
+              <button class="btn btn-sm btn-outline" onclick="downloadModalText()">⬇ Download</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteDoc()">🗑 Delete</button>
+            </div>
+            <div class="modal-body">
+              <pre id="modal-text" class="result-text"></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── ACTIVITY TAB ── -->
+      <div id="tab-activity" class="tab-content hidden">
+        <div class="page-header">
+          <h2 class="page-title">Activity Log</h2>
+          <p class="page-sub">A complete audit trail of your account actions</p>
+        </div>
+        <div id="activity-loading" class="loading-state">
+          <div class="spinner"></div><p>Loading activity...</p>
+        </div>
+        <div id="activity-empty" class="empty-state hidden">
+          <div class="empty-icon">📋</div>
+          <p class="empty-title">No activity yet</p>
+        </div>
+        <div id="activity-list" class="activity-list hidden"></div>
+      </div>
+
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="app.js"></script>
+</body>
+</html>
